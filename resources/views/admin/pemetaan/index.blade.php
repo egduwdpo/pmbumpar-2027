@@ -18,22 +18,24 @@
 </div>
 
 <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-x-auto">
-    <table class="min-w-full text-sm">
-        <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-600 text-[10px] leading-tight border-b border-gray-100">
             <tr>
-                <th class="px-4 py-3 text-left">Mahasiswa</th>
-                @foreach ($aspek as $label)<th class="px-2 py-3 text-center">{{ \Illuminate\Support\Str::limit($label, 14, '') }}</th>@endforeach
-                <th class="px-4 py-3 text-left">Rekomendasi</th>
+                <th class="px-3 py-2.5 text-left font-semibold uppercase tracking-wide align-middle">Mahasiswa</th>
+                @foreach ($aspek as $label)
+                    <th class="px-1 py-2.5 text-center font-semibold align-middle whitespace-normal">{{ $label }}</th>
+                @endforeach
+                <th class="px-3 py-2.5 text-left font-semibold uppercase tracking-wide align-middle min-w-[200px]">Rekomendasi</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
             @forelse ($hasil as $h)
                 <tr>
-                    <td class="px-4 py-3"><p class="font-semibold">{{ $h->user->nama_lengkap }}</p><p class="text-xs text-gray-500">{{ $h->user->nim }} · {{ $h->user->pilihan_1 }}</p></td>
+                    <td class="px-3 py-3 align-top"><p class="font-semibold text-xs sm:text-sm">{{ $h->user->nama_lengkap }}</p><p class="text-[11px] text-gray-500">{{ $h->user->nim }} · {{ $h->user->pilihan_1 }}</p></td>
                     @foreach (array_keys($aspek) as $k)
-                        <td class="px-2 py-3 text-center {{ ($h->skor[$k] ?? 0) >= 80 ? 'font-bold text-indigo-600' : '' }}">{{ $h->skor[$k] ?? '-' }}</td>
+                        <td class="px-1 py-3 text-center align-top {{ ($h->skor[$k] ?? 0) >= 80 ? 'font-bold text-indigo-600' : '' }}">{{ $h->skor[$k] ?? '-' }}</td>
                     @endforeach
-                    <td class="px-4 py-3 text-xs text-gray-600">
+                    <td class="px-3 py-3 text-xs text-gray-600 align-top">
                         <b>Akademik:</b> {{ implode('; ', $h->rekomendasi['akademik'] ?? []) }}<br>
                         <b>Non-akademik:</b> {{ implode('; ', $h->rekomendasi['non_akademik'] ?? []) }}
                     </td>

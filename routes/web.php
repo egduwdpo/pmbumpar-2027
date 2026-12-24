@@ -172,6 +172,11 @@ Route::middleware(['auth', AdminMiddleware::class])->prefix('admin')->name('admi
     Route::get('/pendaftar', [AdminController::class, 'pendaftar'])->name('pendaftar.index');
     Route::get('/pendaftar/export', [AdminController::class, 'pendaftarExport'])->name('pendaftar.export');
     Route::get('/pendaftar/{user}', [AdminController::class, 'pendaftarShow'])->name('pendaftar.show');
+    Route::delete('/pendaftar/{user}', [AdminController::class, 'pendaftarDestroy'])->name('pendaftar.destroy');
+    Route::get('pendaftar-rpl', [\App\Http\Controllers\Admin\RplPendaftarController::class, 'index'])
+        ->name('pendaftar-rpl');
+    Route::get('pendaftar-rpl/export', [\App\Http\Controllers\Admin\RplPendaftarController::class, 'export'])
+        ->name('pendaftar-rpl.export');
 
     Route::get('/reward', [AdminRewardController::class, 'index'])->name('reward.index');
     Route::get('/reward/dokumen/{dokumen}', [AdminRewardController::class, 'dokumen'])->name('reward.dokumen');

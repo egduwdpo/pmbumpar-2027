@@ -14,7 +14,7 @@ trait AksesStaf
     {
         return [
             'dashboard'     => ['Dashboard', 'admin.dashboard'],
-            'pendaftar'     => ['Pendaftar', 'admin.pendaftar.*'],
+            'pendaftar'     => ['Pendaftar', ['admin.pendaftar.*', 'admin.pendaftar-rpl*']],
             'reward'        => ['Verifikasi Reward', 'admin.reward.*'],
             'pembayaran'    => ['Pembayaran', 'admin.pembayaran'],
             'pemetaan'      => ['Pemetaan Potensi', 'admin.pemetaan.*'],
@@ -95,5 +95,19 @@ trait AksesStaf
     public function bisaMelihat(User $pendaftar): bool
     {
         return User::whereKey($pendaftar->id)->where('users.role', 'user')->terlihatOleh($this)->exists();
+    }
+
+    public function bolehHapusPendaftar(?User $pendaftar = null): bool
+    {
+        if (! in_array($this->role, ['super-admin', 'admin-fakultas', 'admin-prodi'], true)) {
+            return false;
+        }
+
+        return $pendaftar === null || $this->bisaMelihat($pendaftar);
+    }
+
+    public function bolehExportRpl(): bool
+    {
+        return in_array($this->role, ['super-admin', 'admin-fakultas', 'admin-prodi'], true);
     }
 }

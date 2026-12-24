@@ -72,7 +72,10 @@
     </div>
 </div>
 
-<div class="mt-5 text-right">
-    <a href="{{ route('mahasiswa.dashboard') }}" class="inline-block bg-brand text-white font-bold rounded-xl px-6 py-3">KEMBALI KE DASHBOARD</a>
+<div class="h-14 sm:h-16 no-print"></div>
+<div class="fixed bottom-4 sm:bottom-5 inset-x-0 px-4 z-40 pointer-events-none no-print">
+    <div class="max-w-4xl mx-auto flex justify-end">
+        <a href="{{ route('mahasiswa.dashboard') }}" class="pointer-events-auto inline-flex items-center bg-brand text-white font-bold text-xs sm:text-sm rounded-full sm:rounded-xl px-4 py-2.5 sm:px-6 sm:py-3 shadow-lg hover:opacity-95 transition">KEMBALI KE DASHBOARD</a>
+    </div>
 </div>
 @endsection

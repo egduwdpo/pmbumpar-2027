@@ -4,7 +4,17 @@
 
 @section('content')
 @include('admin.partials.flash')
-<a href="{{ route('admin.pendaftar.index') }}" class="text-sm text-primary-600">← Kembali</a>
+<div class="flex items-center justify-between gap-3">
+    <a href="{{ route('admin.pendaftar.index') }}" class="text-sm text-primary-600">← Kembali</a>
+    @if (auth()->user()->bolehHapusPendaftar($u))
+        <form method="POST" action="{{ route('admin.pendaftar.destroy', $u->id) }}" data-confirm="Hapus pendaftar {{ $u->nama_lengkap }}{{ $u->nim ? ' (NIM ' . $u->nim . ')' : '' }}? Semua data, berkas, pembayaran, dan hasil pemetaan pendaftar ini akan ikut terhapus." onsubmit="return confirm(this.dataset.confirm)">
+            @csrf
+            @method('DELETE')
+            <input type="hidden" name="redirect_index" value="1">
+            <button type="submit" class="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">Hapus Pendaftar</button>
+        </form>
+    @endif
+</div>
 @php $d = $u->dataPokok; @endphp
 
 <div class="grid lg:grid-cols-2 gap-4 mt-3 text-sm">

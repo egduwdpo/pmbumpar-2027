@@ -6,10 +6,10 @@
 @section('content')
 @include('pmb.partials.stepper', ['aktif' => 2])
 
-<div class="bg-white rounded-2xl border border-line p-6">
+<div class="bg-white rounded-2xl border border-line p-6" x-data="{ pokok: {{ $errors->any() ? 'true' : 'false' }} }">
 
 @if ($user->reward_status === 'menunggu_verifikasi')
-    <div class="rounded-2xl border border-amber-300 bg-warnbg p-5 flex gap-4 items-start" x-data x-init="setTimeout(() => location.reload(), 60000)">
+    <div class="rounded-2xl border border-amber-300 bg-warnbg p-5 flex gap-4 items-start" x-init="setInterval(() => { if (!pokok) location.reload() }, 60000)">
         <span class="w-12 h-12 rounded-full bg-amber-600 text-white flex items-center justify-center text-xl shrink-0">⏱</span>
         <div>
             <h1 class="text-lg font-bold text-warn">Berkas Anda Sedang Diverifikasi</h1>
@@ -99,10 +99,55 @@
             </span>
         </div>
     </div>
-    <div class="mt-6 text-right">
-        <a href="{{ route('registrasi.index') }}" class="inline-block bg-brand text-white font-bold rounded-xl px-8 py-3 text-sm">LANJUT KE PEMBAYARAN</a>
-    </div>
+    @if (! $sudahBayar)
+        <div class="mt-6 text-right">
+            <a href="{{ route('registrasi.index') }}" class="inline-block bg-brand text-white font-bold rounded-xl px-8 py-3 text-sm">LANJUT KE PEMBAYARAN</a>
+        </div>
+    @endif
 @endif
+
+    <div class="mt-6 border-t border-line pt-5">
+        <div class="rounded-xl border border-line px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <p class="text-sm font-bold">Data Pokok Mahasiswa</p>
+                <p class="text-[11px] text-muted">NIK, NISN, jenis kelamin, alamat domisili, dan data orang tua</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-xs font-bold {{ $dataLengkap ? 'text-ok' : 'text-muted' }}">{{ $dataLengkap ? '✓ Lengkap' : 'Belum lengkap' }}</span>
+                <button type="button" @click="pokok = !pokok" class="text-xs font-bold border-2 border-brand text-brand rounded-lg px-3 py-1.5 hover:bg-panel" x-text="pokok ? 'TUTUP' : 'UBAH DATA'"></button>
+            </div>
+        </div>
+
+        <dl x-show="!pokok" class="grid md:grid-cols-2 gap-x-6 gap-y-2 mt-4 px-1 text-sm">
+            @foreach ([
+                ['NIK', $user->nik],
+                ['NISN', $registrasi?->nisn],
+                ['Jenis kelamin', match ($registrasi?->jenis_kelamin) { 'L' => 'Laki-laki', 'P' => 'Perempuan', default => null }],
+                ['Alamat domisili', ($registrasi?->alamat ?? '-') === '-' ? null : $registrasi->alamat],
+                ['Nama ayah', $registrasi?->nama_ayah],
+                ['Nama ibu', $registrasi?->nama_ibu],
+                ['Pekerjaan ayah', $registrasi?->pekerjaan_ayah],
+                ['Pekerjaan ibu', $registrasi?->pekerjaan_ibu],
+                ['No. HP orang tua / wali', $registrasi?->no_hp_ortu],
+            ] as [$k, $v])
+                <div class="flex justify-between gap-3 border-b border-line/60 pb-1.5">
+                    <dt class="text-xs text-muted shrink-0">{{ $k }}</dt>
+                    <dd class="text-xs font-medium text-right">{{ $v ?: '-' }}</dd>
+                </div>
+            @endforeach
+        </dl>
+
+        <form x-show="pokok" x-cloak method="POST" action="{{ route('reward.data-pokok') }}" novalidate class="mt-4 rounded-xl border border-line bg-page/50 p-4">
+            @csrf
+            <h2 class="font-bold text-sm">Ubah Data Pokok Mahasiswa</h2>
+            <p class="text-[11px] text-muted mt-0.5">Perubahan langsung tersimpan pada data pendaftaran Anda tanpa mengubah status verifikasi reward.</p>
+            @include('pmb.partials.data-pokok-fields', ['user' => $user, 'registrasi' => $registrasi, 'alamat' => $alamat])
+            <div class="mt-5 flex flex-wrap justify-end gap-2">
+                <button type="button" @click="pokok = false" class="border-2 border-line bg-white text-muted font-bold rounded-xl px-5 py-2.5 text-sm">BATAL</button>
+                <button type="submit" class="bg-brand text-white font-bold rounded-xl px-6 py-2.5 text-sm hover:opacity-90">SIMPAN PERUBAHAN</button>
+            </div>
+        </form>
+    </div>
 
     <div class="mt-6"><a href="{{ route('mahasiswa.dashboard') }}" class="text-sm text-brand font-semibold">← Kembali ke dashboard</a></div>
 </div>

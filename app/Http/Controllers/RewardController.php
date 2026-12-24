@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Dokumen;
+use App\Models\Payment;
 use App\Models\Registrasi;
 use App\Models\Reward;
 use App\Models\User;
@@ -252,13 +253,26 @@ class RewardController extends Controller
                 ->count();
         }
 
+        $registrasi = Registrasi::where('user_id', $user->id)->first();
+        $b = $this->pecahAlamat($registrasi);
+        $sudahBayar = $user->menu3Selesai()
+            || in_array($user->status_registrasi, ['lunas', 'dibebaskan'], true)
+            || Payment::where('user_id', $user->id)
+                ->where('tipe_pembayaran', 'registrasi')
+                ->where('status_transaksi', 'settlement')
+                ->exists();
+
         return view('pmb.reward-status', [
-            'user'     => $user,
-            'reward'   => $user->reward,
-            'antrean'  => $antrean,
-            'estimasi' => $user->reward_dikirim_at?->copy()->addHours((int) config('pmb.verifikasi_jam')),
-            'tagihan'  => app(TagihanService::class)->hitung($user),
-            'dokumen'  => Dokumen::where('user_id', $user->id)->whereNotNull('kode')->orderBy('idDokumen')->get(),
+            'user'        => $user,
+            'reward'      => $user->reward,
+            'antrean'     => $antrean,
+            'estimasi'    => $user->reward_dikirim_at?->copy()->addHours((int) config('pmb.verifikasi_jam')),
+            'tagihan'     => app(TagihanService::class)->hitung($user),
+            'dokumen'     => Dokumen::where('user_id', $user->id)->whereNotNull('kode')->orderBy('idDokumen')->get(),
+            'registrasi'  => $registrasi,
+            'alamat'      => ['jalan' => $b[0], 'desa' => $b[1], 'kecamatan' => $b[2], 'kabupaten' => $b[3], 'provinsi' => $b[4]],
+            'dataLengkap' => $this->dataPokokLengkap($user, $registrasi),
+            'sudahBayar'  => $sudahBayar,
         ]);
     }
 

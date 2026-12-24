@@ -10,6 +10,8 @@ use App\Models\User;
 use App\Services\PemetaanService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Satu controller untuk panel admin harian: dashboard, daftar pendaftar (+ekspor CSV), pembayaran, hasil pemetaan.
@@ -156,6 +158,34 @@ class AdminController extends Controller
             'u'    => $user,
             'aspek' => PemetaanService::ASPEK,
         ]);
+    }
+
+    public function pendaftarDestroy(Request $request, User $user)
+    {
+        abort_unless($request->user()->bolehHapusPendaftar(), 403, 'Anda tidak memiliki akses untuk menghapus pendaftar.');
+        abort_unless($request->user()->bisaMelihat($user), 404);
+
+        $nama  = $user->nama_lengkap;
+        $files = $user->dokumens()->whereNotNull('urlFile')->pluck('urlFile')->all();
+
+        DB::transaction(function () use ($user) {
+            if (Schema::hasTable('guidebook_aktivitas')) {
+                DB::table('guidebook_aktivitas')->where('user_id', $user->id)->delete();
+            }
+            $user->delete();
+        });
+
+        foreach ($files as $path) {
+            if ($path !== '' && Storage::disk('public')->exists($path)) {
+                Storage::disk('public')->delete($path);
+            }
+        }
+
+        $redirect = $request->boolean('redirect_index')
+            ? redirect()->route('admin.pendaftar.index')
+            : back();
+
+        return $redirect->with('success', "Pendaftar {$nama} berhasil dihapus.");
     }
 
     /** Ekspor CSV (dibuka langsung di Excel). Mengikuti filter yang sedang aktif. */
